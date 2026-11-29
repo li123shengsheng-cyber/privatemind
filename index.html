@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PrivateMind — On-Device AI Toolkit</title>
-<meta name="description" content="Real AI that runs 100% in your browser. Sentiment analysis, zero-shot classification and summarisation with no server, no API key, and no data ever leaving your device.">
+<meta name="description" content="Real AI that runs 100% in your browser. Sentiment analysis, zero-shot classification, summarisation and question answering with no server, no API key, and no data ever leaving your device.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%237c5cff'/><circle cx='50' cy='42' r='18' fill='white'/><rect x='30' y='64' width='40' height='8' rx='4' fill='white'/></svg>">
 </head>
@@ -31,11 +31,11 @@
 <main class="wrap">
   <section class="hero">
     <h2>Real AI. <span class="grad">Zero servers.</span></h2>
-    <p class="hero-sub">Three working AI tools that run entirely inside this tab.
+    <p class="hero-sub">Four working AI tools that run entirely inside this tab.
       The models download once from Hugging&nbsp;Face, then every word you type is
       processed on your own device — nothing is ever uploaded, logged or sold.</p>
     <div class="hero-stats">
-      <div class="stat"><strong id="stat-models">3</strong><span>AI models</span></div>
+      <div class="stat"><strong id="stat-models">4</strong><span>AI models</span></div>
       <div class="stat"><strong>0</strong><span>servers involved</span></div>
       <div class="stat"><strong>0</strong><span>bytes uploaded</span></div>
       <div class="stat"><strong id="stat-reqs">–</strong><span>network requests<br>during last run</span></div>
@@ -52,6 +52,9 @@
       </button>
       <button class="tab" role="tab" aria-selected="false" data-tool="summary" id="tab-summary">
         <span class="tab-ico">✂</span> Smart Summarizer
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tool="qa" id="tab-qa">
+        <span class="tab-ico">❓</span> Question Answerer
       </button>
     </div>
 
@@ -127,11 +130,41 @@
         <p class="result-empty">Run the tool to see the summary here.</p>
       </div>
     </article>
+
+    <!-- ============ QUESTION ANSWERING ============ -->
+    <article class="panel" id="panel-qa" role="tabpanel" aria-labelledby="tab-qa">
+      <div class="panel-head">
+        <h3>Question Answerer</h3>
+        <p>Paste a passage, ask a question about it, and a DistilBERT model fine-tuned on SQuAD extracts the answer — verbatim, from your text. It never invents an answer.</p>
+      </div>
+      <label class="field-label" for="qa-context">Passage (works best with 3+ sentences)</label>
+      <textarea id="qa-context" rows="5" placeholder="Paste a passage…">PrivateMind is a web app that runs AI models entirely in your browser. It uses Transformers.js and ONNX Runtime Web to run DistilBERT and T5 models on your device. No server is involved, no API key is needed, and your text never leaves your tab.</textarea>
+      <div class="chips" data-target="qa-context">
+        <button type="button" class="chip" data-sample="PrivateMind is a web app that runs AI models entirely in your browser. It uses Transformers.js and ONNX Runtime Web to run DistilBERT and T5 models on your device. No server is involved, no API key is needed, and your text never leaves your tab." data-target2="qa-question" data-sample2="What runs on your device?">📱 About PrivateMind</button>
+        <button type="button" class="chip" data-sample="Photosynthesis is the process by which green plants convert sunlight, water and carbon dioxide into oxygen and glucose. It takes place primarily in the leaves, inside organelles called chloroplasts, where the pigment chlorophyll captures light energy. The light-dependent reactions split water molecules, releasing oxygen as a by-product, while the Calvin cycle uses the captured energy to build sugars from carbon dioxide. These sugars fuel the plant's growth and are stored as starch for later use." data-target2="qa-question" data-sample2="What do green plants produce during photosynthesis?">🌱 Photosynthesis</button>
+      </div>
+      <label class="field-label" for="qa-question">Your question</label>
+      <input id="qa-question" type="text" value="What runs on your device?" spellcheck="false" placeholder="Ask something about the passage…">
+      <div class="chips" data-target="qa-question">
+        <button type="button" class="chip" data-sample="What runs on your device?">💻 What runs on your device?</button>
+        <button type="button" class="chip" data-sample="Does PrivateMind need an API key?">🔑 Does it need an API key?</button>
+        <button type="button" class="chip" data-sample="Where does your text stay?">🔒 Where does your text stay?</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="run-qa">▶&nbsp; Find the answer</button>
+        <span class="hint">Ctrl+Enter also runs it</span>
+        <span class="model-status" id="status-qa"><span class="status-dot idle"></span>Model not loaded yet</span>
+      </div>
+      <div class="progress" id="progress-qa" hidden><div class="progress-bar" style="width:0%"></div></div>
+      <div class="result" id="result-qa" aria-live="polite">
+        <p class="result-empty">Run the tool to see the extracted answer here.</p>
+      </div>
+    </article>
   </section>
 
   <section class="how">
     <h2>How it works</h2>
-    <p class="how-sub">No server, no API key, no account. The three models below are real transformer
+    <p class="how-sub">No server, no API key, no account. The four models below are real transformer
       neural networks. They download once into your browser cache, then run on your device with WebAssembly.</p>
     <div class="model-grid">
       <div class="model-card">
@@ -152,6 +185,12 @@
         <p class="model-desc">60M parameters, a general-purpose text-to-text model prompted to write concise abstractive summaries.</p>
         <p class="model-size">≈ 75 MB · one-time download, then cached</p>
       </div>
+      <div class="model-card">
+        <h4>Question Answerer</h4>
+        <p class="model-name">DistilBERT · SQuAD</p>
+        <p class="model-desc">66M parameters, fine-tuned on 100k SQuAD questions to extract the exact answer span from any passage you paste.</p>
+        <p class="model-size">≈ 67 MB · loads in seconds</p>
+      </div>
     </div>
     <div class="privacy-proof">
       <strong>🔒 Privacy proof:</strong>
@@ -169,7 +208,7 @@
       open models from <a href="https://huggingface.co/Xenova" target="_blank" rel="noopener">Hugging&nbsp;Face</a>.
       Your text never leaves this tab.</p>
     <p class="fineprint">Models: Xenova/distilbert-base-uncased-finetuned-sst-2-english ·
-      Xenova/distilbert-base-uncased-mnli · Xenova/t5-small · MIT-licensed code, original work, November 2026.</p>
+      Xenova/distilbert-base-uncased-mnli · Xenova/t5-small · Xenova/distilbert-base-uncased-distilled-squad · MIT-licensed code, original work, November 2026.</p>
   </div>
 </footer>
 

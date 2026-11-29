@@ -14,11 +14,13 @@ const MODELS = {
   sentiment: 'Xenova/distilbert-base-uncased-finetuned-sst-2-english',
   zerosht: 'Xenova/distilbert-base-uncased-mnli',
   summary: 'Xenova/t5-small',
+  qa: 'Xenova/distilbert-base-uncased-distilled-squad',
 };
 const TASKS = {
   sentiment: 'text-classification',
   zerosht: 'zero-shot-classification',
   summary: 'text2text-generation',
+  qa: 'question-answering',
 };
 
 const pipes = {};          // tool -> loaded pipeline (lazy, cached)
@@ -105,19 +107,25 @@ document.querySelectorAll('.tab').forEach((tab) => {
 });
 
 // ---------- sample chips ----------
+// A chip fills its target field; if it also names a second target (data-target2 /
+// data-sample2), that field is filled too — used by the Q&A tool to pair a
+// passage with its matching question.
 document.querySelectorAll('.chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     const target = chip.closest('.chips').dataset.target;
     $(target).value = chip.dataset.sample;
+    if (chip.dataset.target2 && chip.dataset.sample2) $(chip.dataset.target2).value = chip.dataset.sample2;
     $(target).focus();
   });
 });
 
 // ---------- Ctrl+Enter to run ----------
-document.querySelectorAll('textarea').forEach((ta) => {
+// The tool is derived from the enclosing panel, so it works for every tool
+// even when a panel has more than one input (the Q&A panel has two).
+document.querySelectorAll('textarea, #qa-question').forEach((ta) => {
   ta.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      const tool = ta.id.replace('-input', '');
+      const tool = ta.closest('.panel').id.replace('panel-', '');
       $('run-' + tool).click();
     }
   });
@@ -214,6 +222,48 @@ $('run-summary').addEventListener('click', async () => {
   } catch (err) {
     state.lastError.summary = String(err);
     setStatus('summary', 'error', 'Model failed to load — check connection and retry');
+    resultEl.innerHTML = `<p class="result-error">Couldn’t load the model: ${esc(err.message || String(err))}. Please check your connection and try again.</p>`;
+  }
+});
+
+// ---------- QUESTION ANSWERER ----------
+$('run-qa').addEventListener('click', async () => {
+  const context = $('qa-context').value.trim();
+  const question = $('qa-question').value.trim();
+  const resultEl = $('result-qa');
+  if (!context) { resultEl.innerHTML = '<p class="result-error">Please paste a passage first — the model finds its answer inside that text.</p>'; return; }
+  if (!question) { resultEl.innerHTML = '<p class="result-error">Please ask a question about the passage.</p>'; return; }
+  if (context.split(/\s+/).length < 20) {
+    resultEl.innerHTML = '<p class="result-error">That passage is quite short — question answering works best with at least ~20 words of context.</p>';
+    return;
+  }
+  resultEl.innerHTML = '<p class="result-empty">Reading the passage… (first run downloads the model, ~67 MB)</p>';
+  try {
+    const answerer = await getPipeline('qa');
+    const { out, ms, reqs } = await runTool('qa', async () => answerer(question, context));
+    state.lastResult.qa = out;
+    const lowConfidence = out.score < 0.2;
+    resultEl.innerHTML = `
+      <div class="verdict">
+        <span class="verdict-emoji">🔍</span>
+        <span class="verdict-label" style="color:var(--accent2)">Answer</span>
+        <span class="verdict-score">confidence ${pct(out.score)}</span>
+      </div>
+      <p class="summary-text">“${esc(out.answer)}”</p>
+      <div class="bar-row"><span class="bar-label">Confidence</span><div class="bar-track"><div class="bar-fill neutral" style="width:${pct(out.score)}"></div></div><span class="bar-val">${pct(out.score)}</span></div>
+      ${lowConfidence ? '<p class="result-error" style="margin-top:10px">Low confidence — the answer may not be in this passage. Try rephrasing the question or adding more context.</p>' : ''}
+      <div class="result-actions">
+        <button class="btn btn-ghost" id="copy-qa">📋 Copy answer</button>
+        <span class="hint">Extracted verbatim from your passage — the model never invents text</span>
+      </div>
+      ${timingLine(ms, reqs)}`;
+    $('copy-qa').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(out.answer); e.target.textContent = '✓ Copied!'; }
+      catch { e.target.textContent = 'Copy failed — select the text manually'; }
+    });
+  } catch (err) {
+    state.lastError.qa = String(err);
+    setStatus('qa', 'error', 'Model failed to load — check connection and retry');
     resultEl.innerHTML = `<p class="result-error">Couldn’t load the model: ${esc(err.message || String(err))}. Please check your connection and try again.</p>`;
   }
 });
