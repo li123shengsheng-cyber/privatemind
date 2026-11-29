@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrivateMind — On-Device AI Toolkit</title>
+<meta name="description" content="Real AI that runs 100% in your browser. Sentiment analysis, zero-shot classification and summarisation with no server, no API key, and no data ever leaving your device.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%237c5cff'/><circle cx='50' cy='42' r='18' fill='white'/><rect x='30' y='64' width='40' height='8' rx='4' fill='white'/></svg>">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="40" height="40"><rect width="100" height="100" rx="22" fill="#7c5cff"/><circle cx="50" cy="40" r="17" fill="#fff"/><rect x="31" y="62" width="38" height="8" rx="4" fill="#fff"/></svg>
+      </span>
+      <div>
+        <h1>PrivateMind</h1>
+        <p class="tagline">On-Device AI Toolkit</p>
+      </div>
+    </div>
+    <nav class="header-badges" aria-label="Privacy guarantees">
+      <span class="badge"><span class="dot dot-green"></span>100% on-device</span>
+      <span class="badge"><span class="dot dot-green"></span>No API key</span>
+      <span class="badge"><span class="dot dot-green"></span>No account</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>Real AI. <span class="grad">Zero servers.</span></h2>
+    <p class="hero-sub">Three working AI tools that run entirely inside this tab.
+      The models download once from Hugging&nbsp;Face, then every word you type is
+      processed on your own device — nothing is ever uploaded, logged or sold.</p>
+    <div class="hero-stats">
+      <div class="stat"><strong id="stat-models">3</strong><span>AI models</span></div>
+      <div class="stat"><strong>0</strong><span>servers involved</span></div>
+      <div class="stat"><strong>0</strong><span>bytes uploaded</span></div>
+      <div class="stat"><strong id="stat-reqs">–</strong><span>network requests<br>during last run</span></div>
+    </div>
+  </section>
+
+  <section class="toolbox" aria-label="AI tools">
+    <div class="tabs" role="tablist" aria-label="Choose a tool">
+      <button class="tab active" role="tab" aria-selected="true" data-tool="sentiment" id="tab-sentiment">
+        <span class="tab-ico">◐</span> Sentiment Scanner
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tool="zerosht" id="tab-zerosht">
+        <span class="tab-ico">▦</span> Zero-Shot Sorter
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tool="summary" id="tab-summary">
+        <span class="tab-ico">✂</span> Smart Summarizer
+      </button>
+    </div>
+
+    <!-- ============ SENTIMENT ============ -->
+    <article class="panel active" id="panel-sentiment" role="tabpanel" aria-labelledby="tab-sentiment">
+      <div class="panel-head">
+        <h3>Sentiment Scanner</h3>
+        <p>Reads the emotional tone of any text — positive or negative — with a confidence score, using a DistilBERT model fine-tuned on movie reviews.</p>
+      </div>
+      <label class="field-label" for="sentiment-input">Your text</label>
+      <textarea id="sentiment-input" rows="4" placeholder="Type or paste something… e.g. “I absolutely loved the concert — the band was incredible and the crowd was electric.”">I absolutely loved the concert last night — the band was incredible, the crowd was electric, and I left with the biggest smile on my face.</textarea>
+      <div class="chips" data-target="sentiment-input">
+        <button type="button" class="chip" data-sample="I absolutely loved the concert last night — the band was incredible, the crowd was electric, and I left with the biggest smile on my face.">😍 Glowing review</button>
+        <button type="button" class="chip" data-sample="This is the worst service I have ever experienced. Rude staff, cold food, and a two-hour wait. Never again.">😡 Angry complaint</button>
+        <button type="button" class="chip" data-sample="The package arrived on Tuesday and the box was blue. It contains four items and a manual.">😐 Plain statement</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="run-sentiment">▶&nbsp; Analyse sentiment</button>
+        <span class="hint">Ctrl+Enter also runs it</span>
+        <span class="model-status" id="status-sentiment"><span class="status-dot idle"></span>Model not loaded yet</span>
+      </div>
+      <div class="progress" id="progress-sentiment" hidden><div class="progress-bar" style="width:0%"></div></div>
+      <div class="result" id="result-sentiment" aria-live="polite">
+        <p class="result-empty">Run the tool to see the model’s verdict here.</p>
+      </div>
+    </article>
+
+    <!-- ============ ZERO-SHOT ============ -->
+    <article class="panel" id="panel-zerosht" role="tabpanel" aria-labelledby="tab-zerosht">
+      <div class="panel-head">
+        <h3>Zero-Shot Sorter</h3>
+        <p>Sort any text into <em>your own</em> categories — no training data needed. The model was never taught these labels; it reasons about them on the spot.</p>
+      </div>
+      <label class="field-label" for="zerosht-input">Your text</label>
+      <textarea id="zerosht-input" rows="3" placeholder="Type or paste something…">The new chip uses a 3-nanometre process and doubles on-device inference speed while cutting power use in half.</textarea>
+      <label class="field-label" for="zerosht-labels">Categories (comma-separated)</label>
+      <input id="zerosht-labels" type="text" value="business, sports, technology, politics, entertainment" spellcheck="false">
+      <div class="chips" data-target="zerosht-input">
+        <button type="button" class="chip" data-sample="The company reported record quarterly profits, beating analyst expectations, and announced a dividend increase for shareholders.">📈 Business news</button>
+        <button type="button" class="chip" data-sample="The quarterback threw for three touchdowns as the home team clinched a playoff spot with a 28-14 victory.">⚽ Sports report</button>
+        <button type="button" class="chip" data-sample="The new chip uses a 3-nanometre process and doubles on-device inference speed while cutting power use in half.">💻 Tech update</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="run-zerosht">▶&nbsp; Sort it</button>
+        <span class="hint">Try your own labels — e.g. “urgent, question, praise”</span>
+        <span class="model-status" id="status-zerosht"><span class="status-dot idle"></span>Model not loaded yet</span>
+      </div>
+      <div class="progress" id="progress-zerosht" hidden><div class="progress-bar" style="width:0%"></div></div>
+      <div class="result" id="result-zerosht" aria-live="polite">
+        <p class="result-empty">Run the tool to see the ranked categories here.</p>
+      </div>
+    </article>
+
+    <!-- ============ SUMMARISER ============ -->
+    <article class="panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary">
+      <div class="panel-head">
+        <h3>Smart Summarizer</h3>
+        <p>Condenses long text into a short summary with a compact T5 text-to-text model, prompted to summarise.</p>
+      </div>
+      <label class="field-label" for="summary-input">Your text (works best with 3+ sentences)</label>
+      <textarea id="summary-input" rows="7" placeholder="Paste a longer passage…">The city council announced on Monday that the historic riverside market will reopen next spring after a two-year renovation. The project, which cost twelve million dollars, restored the original 19th-century ironwork, added a glass roof to protect traders from the rain, and created forty new stalls for local farmers and craftspeople. Officials say the market will host a weekly food festival and a night market every Friday, and they expect more than ten thousand visitors in the opening weekend alone. Local shop owners welcomed the news, saying the renovation has already brought new life to the surrounding streets, where three new cafes and a bookshop have opened in the past six months. The mayor described the market as the beating heart of the city and said the reopening marks the start of a wider plan to pedestrianise the old town centre.</textarea>
+      <div class="chips" data-target="summary-input">
+        <button type="button" class="chip" data-sample="The city council announced on Monday that the historic riverside market will reopen next spring after a two-year renovation. The project, which cost twelve million dollars, restored the original 19th-century ironwork, added a glass roof to protect traders from the rain, and created forty new stalls for local farmers and craftspeople. Officials say the market will host a weekly food festival and a night market every Friday, and they expect more than ten thousand visitors in the opening weekend alone. Local shop owners welcomed the news, saying the renovation has already brought new life to the surrounding streets, where three new cafes and a bookshop have opened in the past six months. The mayor described the market as the beating heart of the city and said the reopening marks the start of a wider plan to pedestrianise the old town centre.">📰 News article</button>
+        <button type="button" class="chip" data-sample="Photosynthesis is the process by which green plants convert sunlight, water and carbon dioxide into oxygen and glucose. It takes place primarily in the leaves, inside organelles called chloroplasts, where the pigment chlorophyll captures light energy. The light-dependent reactions split water molecules, releasing oxygen as a by-product, while the Calvin cycle uses the captured energy to build sugars from carbon dioxide. These sugars fuel the plant's growth and are stored as starch for later use. Nearly all life on Earth depends directly or indirectly on photosynthesis, because it produces the oxygen we breathe and forms the base of almost every food chain.">🌱 Science explainer</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="run-summary">▶&nbsp; Summarise</button>
+        <span class="hint">Longer input → better summary</span>
+        <span class="model-status" id="status-summary"><span class="status-dot idle"></span>Model not loaded yet</span>
+      </div>
+      <div class="progress" id="progress-summary" hidden><div class="progress-bar" style="width:0%"></div></div>
+      <div class="result" id="result-summary" aria-live="polite">
+        <p class="result-empty">Run the tool to see the summary here.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p class="how-sub">No server, no API key, no account. The three models below are real transformer
+      neural networks. They download once into your browser cache, then run on your device with WebAssembly.</p>
+    <div class="model-grid">
+      <div class="model-card">
+        <h4>Sentiment Scanner</h4>
+        <p class="model-name">DistilBERT · SST-2</p>
+        <p class="model-desc">66M parameters, fine-tuned on 67k movie reviews to judge positive vs. negative tone.</p>
+        <p class="model-size">≈ 67 MB · loads in seconds</p>
+      </div>
+      <div class="model-card">
+        <h4>Zero-Shot Sorter</h4>
+        <p class="model-name">DistilBERT · MNLI</p>
+        <p class="model-desc">66M parameters, trained on natural-language inference so it can rank any labels you invent.</p>
+        <p class="model-size">≈ 67 MB · loads in seconds</p>
+      </div>
+      <div class="model-card">
+        <h4>Smart Summarizer</h4>
+        <p class="model-name">T5-small · text-to-text</p>
+        <p class="model-desc">60M parameters, a general-purpose text-to-text model prompted to write concise abstractive summaries.</p>
+        <p class="model-size">≈ 75 MB · one-time download, then cached</p>
+      </div>
+    </div>
+    <div class="privacy-proof">
+      <strong>🔒 Privacy proof:</strong>
+      <span>Open your browser’s Network tab, run any tool, and watch — after the one-time model download,
+      <b>zero requests leave your device</b> while your text is being analysed. The counter in the header
+      shows the live count for the last run.</span>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>PrivateMind</strong> — built for <strong>SLAY HACKS 2026</strong>. All inference runs locally with
+      <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a> and
+      open models from <a href="https://huggingface.co/Xenova" target="_blank" rel="noopener">Hugging&nbsp;Face</a>.
+      Your text never leaves this tab.</p>
+    <p class="fineprint">Models: Xenova/distilbert-base-uncased-finetuned-sst-2-english ·
+      Xenova/distilbert-base-uncased-mnli · Xenova/t5-small · MIT-licensed code, original work, November 2026.</p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
