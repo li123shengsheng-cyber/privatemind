@@ -6,9 +6,9 @@ Built for **SLAY HACKS 2026** (Devpost). Original work, November 29, 2026.
 
 ## Try it
 
-Open `index.html` in any modern browser (or serve the folder with any static server). The models download once from Hugging Face, then everything runs locally.
+**Live demo:** https://li123shengsheng-cyber.github.io/privatemind/
 
-> **Live demo:** enable GitHub Pages on the repo (Settings → Pages → Deploy from branch → `main` / root) and the app is live at `https://<user>.github.io/<repo>/`.
+Open it in any modern browser — no install, no account. The model for each tool downloads once from Hugging Face the first time you run that tool, then everything runs locally in the tab. You can also open `index.html` from this repo in a browser, or serve the folder with any static server.
 
 ## The four tools
 
@@ -38,7 +38,7 @@ Open `index.html` in any modern browser (or serve the folder with any static ser
 
 ## Verification
 
-Verified 2026-11-29 in headless Chrome (puppeteer-core) — see `../verification-report.json` and `../screenshots/`:
+Verified 2026-11-29 in headless Chrome (puppeteer-core), and re-verified end-to-end on 2026-12-06:
 - Page loads with zero console errors and zero failed requests.
 - Sentiment: glowing review → **Positive, 99%+**; angry complaint → **Negative**.
 - Zero-shot: business news → **business** as top label.
@@ -46,7 +46,7 @@ Verified 2026-11-29 in headless Chrome (puppeteer-core) — see `../verification
 - Summariser: news article → coherent summary mentioning the market reopening.
 - Mobile 390px viewport: no horizontal overflow.
 
-Known limitations (see `../NOTES.md` for detail):
+Known limitations:
 - First run downloads the model for that tool (67–75 MB) — a progress bar is shown.
 - Summarisation quality depends on input length; very short text (<30 words) is rejected with a hint.
 - Question answering needs a passage of at least ~20 words; very low-confidence answers are flagged with a hint to rephrase.
